@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Atom3D — Interactive 3D Elements Explorer with Element Photos</title>
+  <title>Atom3D — Interactive 3D Elements Explorer with Bonds & Photos</title>
   <style>
     :root {
       --bg: #070b16;
@@ -15,9 +15,10 @@
       --proton: #ff5964;
       --neutron: #60a5fa;
       --electron: #38bdf8;
+      --bond: #f59e0b;
     }
 
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
@@ -30,6 +31,180 @@
       min-height: 100vh;
       display: flex;
       flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Front Page / Landing View */
+    .front-page {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 20px;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(56, 189, 248, 0.14), transparent 45%),
+        radial-gradient(circle at 80% 75%, rgba(245, 158, 11, 0.10), transparent 45%),
+        var(--bg);
+    }
+
+    .front-page.hidden {
+      display: none;
+    }
+
+    .hero-card {
+      width: 100%;
+      max-width: 980px;
+      background: rgba(16, 24, 46, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px;
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 28px;
+      align-items: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--electron);
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 5px 11px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .hero-title {
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 900;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      margin-bottom: 14px;
+    }
+
+    .hero-title span {
+      color: var(--electron);
+    }
+
+    .hero-desc {
+      font-size: 1rem;
+      color: var(--muted);
+      line-height: 1.6;
+      margin-bottom: 22px;
+    }
+
+    .hero-features {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 26px;
+    }
+
+    .feat-pill {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .feat-pill strong {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+
+    .feat-pill span {
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .cta-primary {
+      background: linear-gradient(135deg, #0284c7, #38bdf8);
+      color: #04101f;
+      border: none;
+      border-radius: 12px;
+      padding: 13px 22px;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.14s, filter 0.15s;
+    }
+
+    .cta-primary:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.06);
+    }
+
+    .cta-secondary {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 18px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s;
+    }
+
+    .cta-secondary:hover {
+      border-color: var(--electron);
+      color: var(--electron);
+    }
+
+    .preview-stage {
+      background: #050811;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      height: 360px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    #introCanvas3d {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .preview-caption {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      right: 12px;
+      background: rgba(16, 24, 46, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      backdrop-filter: blur(6px);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Main App Workspace */
+    .main-app {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+    }
+
+    .main-app.active {
+      display: flex;
     }
 
     header {
@@ -43,9 +218,16 @@
       gap: 12px;
     }
 
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
     .brand {
       font-size: 1.15rem;
       font-weight: 800;
+      letter-spacing: -0.02em;
     }
 
     .brand span {
@@ -66,10 +248,12 @@
       padding: 9px 14px;
       font-size: 0.9rem;
       outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
     }
 
     .search-box input:focus {
       border-color: var(--electron);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
     }
 
     .layout {
@@ -92,6 +276,17 @@
       overflow-y: auto;
     }
 
+    .list-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .list-header h2 {
+      font-size: 1rem;
+    }
+
     .element-list {
       overflow-y: auto;
       display: grid;
@@ -103,6 +298,7 @@
     .el-tile {
       background: var(--panel-2);
       border: 1px solid var(--border);
+      border-left-width: 3px;
       border-radius: 9px;
       padding: 7px 6px;
       text-align: left;
@@ -161,13 +357,14 @@
       left: 12px;
       right: 12px;
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       gap: 10px;
       pointer-events: none;
     }
 
     .hud-badge {
-      background: rgba(16, 24, 46, 0.85);
+      background: rgba(16, 24, 46, 0.88);
       border: 1px solid var(--border);
       border-radius: 9px;
       padding: 6px 11px;
@@ -176,20 +373,60 @@
       backdrop-filter: blur(6px);
     }
 
+    .hud-badge strong {
+      color: var(--text);
+    }
+
+    .hud-badge.bond-active {
+      border-color: var(--bond);
+      color: #fde68a;
+    }
+
     .hud-controls {
       position: absolute;
       bottom: 14px;
       left: 50%;
       transform: translateX(-50%);
+      width: calc(100% - 24px);
+      max-width: 780px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: rgba(16, 24, 46, 0.92);
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      border-radius: 12px;
+      backdrop-filter: blur(8px);
+    }
+
+    .control-row {
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
       justify-content: center;
       gap: 8px;
-      background: rgba(16, 24, 46, 0.9);
+    }
+
+    .bond-label {
+      font-size: 0.78rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    select.ctrl-select {
+      background: var(--panel-2);
+      color: var(--text);
       border: 1px solid var(--border);
-      padding: 8px 12px;
-      border-radius: 12px;
-      backdrop-filter: blur(6px);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      outline: none;
+      cursor: pointer;
+    }
+
+    select.ctrl-select:focus {
+      border-color: var(--bond);
     }
 
     button.ctrl-btn {
@@ -201,11 +438,18 @@
       font-size: 0.8rem;
       font-weight: 600;
       cursor: pointer;
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
     }
 
     button.ctrl-btn:hover, button.ctrl-btn.active {
       border-color: var(--electron);
       color: var(--electron);
+    }
+
+    button.ctrl-btn.bond-btn.active {
+      border-color: var(--bond);
+      color: #fcd34d;
+      background: rgba(245, 158, 11, 0.14);
     }
 
     .hero-symbol {
@@ -226,6 +470,18 @@
       font-size: 0.95rem;
       color: var(--muted);
       font-weight: 700;
+    }
+
+    .category-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      width: fit-content;
     }
 
     .sample-card {
@@ -307,6 +563,16 @@
     }
 
     @media (max-width: 1080px) {
+      .hero-card {
+        grid-template-columns: 1fr;
+        padding: 22px;
+      }
+      .hero-features {
+        grid-template-columns: 1fr;
+      }
+      .preview-stage {
+        height: 280px;
+      }
       .layout {
         grid-template-columns: 1fr;
       }
@@ -318,7 +584,7 @@
         grid-template-columns: repeat(4, 1fr);
       }
       .viewport-wrap {
-        min-height: 420px;
+        min-height: 460px;
       }
     }
   </style>
@@ -333,129 +599,209 @@
   </script>
 </head>
 <body>
-  <header>
-    <div class="brand">Atom<span>3D</span> Explorer</div>
-    <div class="search-box">
-      <input
-        type="text"
-        id="searchInput"
-        placeholder="Search by element name, symbol (e.g. Fe, Au), or number (1–118)..."
-        autocomplete="off"
-      />
-    </div>
-    <div class="hud-badge">All 118 Elements · 3D Atom + Element Photo</div>
-  </header>
-
-  <div class="layout">
-    <!-- Left: Element Selector -->
-    <aside class="card">
-      <h2>Periodic Elements</h2>
-      <div class="element-list" id="elementList"></div>
-    </aside>
-
-    <!-- Center: 3D Atom Viewport -->
-    <main class="viewport-wrap">
-      <div class="hud-top">
-        <div class="hud-badge" id="viewportTitle">Hydrogen (H) · Z = 1</div>
-        <div class="hud-badge">Drag to orbit · Scroll to zoom</div>
-      </div>
-      <canvas id="canvas3d"></canvas>
-      <div class="hud-controls">
-        <button class="ctrl-btn active" id="toggleOrbitBtn">Orbiting: ON</button>
-        <button class="ctrl-btn active" id="toggleShellsBtn">Shell Rings: ON</button>
-        <button class="ctrl-btn" id="prevElBtn">← Prev</button>
-        <button class="ctrl-btn" id="nextElBtn">Next →</button>
-      </div>
-    </main>
-
-    <!-- Right: Element Photo & Properties -->
-    <aside class="card">
-      <div class="hero-symbol">
-        <div>
-          <div class="big-sym" id="infoSymbol">H</div>
-          <div id="infoName" style="font-size: 1.15rem; font-weight: 700;">Hydrogen</div>
-        </div>
-        <div class="atomic-no" id="infoNumber">Z = 1</div>
-      </div>
-
-      <!-- Element Sample Photo -->
-      <div class="sample-card">
-        <img id="elementPhoto" alt="Chemical element sample" />
-        <div class="sample-caption" id="elementPhotoCaption">Loading element sample image...</div>
-      </div>
-
-      <div class="stat-grid">
-        <div class="stat-box">
-          <div class="k">Protons (+)</div>
-          <div class="v" id="infoProtons" style="color: var(--proton);">1</div>
-        </div>
-        <div class="stat-box">
-          <div class="k">Neutrons (0)</div>
-          <div class="v" id="infoNeutrons" style="color: var(--neutron);">0</div>
-        </div>
-        <div class="stat-box">
-          <div class="k">Electrons (-)</div>
-          <div class="v" id="infoElectrons" style="color: var(--electron);">1</div>
-        </div>
-        <div class="stat-box">
-          <div class="k">Atomic Mass</div>
-          <div class="v" id="infoMass">1.008 u</div>
-        </div>
-      </div>
-
+  <!-- Front / Landing Page -->
+  <section class="front-page" id="frontPage">
+    <div class="hero-card">
       <div>
-        <div style="font-size: 0.78rem; color: var(--muted); margin-bottom: 6px;">Electron Shells (K, L, M...)</div>
-        <div class="shell-pills" id="shellPills"></div>
+        <div class="eyebrow">Welcome to Atom3D</div>
+        <h1 class="hero-title">Explore Every Element in <span>3D</span></h1>
+        <p class="hero-desc">
+          Start on the front page, preview an atom in motion, and step into the interactive lab to inspect all 118 elements, form 3D chemical bonds, and view element samples.
+        </p>
+
+        <div class="hero-features">
+          <div class="feat-pill">
+            <strong>118 Elements</strong>
+            <span>Search by name, symbol, or Z</span>
+          </div>
+          <div class="feat-pill">
+            <strong>3D Bonding</strong>
+            <span>Single, double &amp; triple bonds</span>
+          </div>
+          <div class="feat-pill">
+            <strong>Sample Photos</strong>
+            <span>Real specimens &amp; shells</span>
+          </div>
+        </div>
+
+        <div class="hero-actions">
+          <button class="cta-primary" id="enterMainBtn">Let's See the 3D Image of an Atom →</button>
+          <button class="cta-secondary" id="randomFromFrontBtn">🎲 Try a Random Element</button>
+        </div>
       </div>
 
-      <div class="legend">
-        <div><span class="dot" style="background: var(--proton);"></span>Proton (+)</div>
-        <div><span class="dot" style="background: var(--neutron);"></span>Neutron (0)</div>
-        <div><span class="dot" style="background: var(--electron);"></span>Electron (-)</div>
+      <div class="preview-stage">
+        <canvas id="introCanvas3d"></canvas>
+        <div class="preview-caption">
+          <span>Live Preview · Carbon (C)</span>
+          <span>6p · 6n · 6e⁻</span>
+        </div>
       </div>
-    </aside>
+    </div>
+  </section>
+
+  <!-- Main Explorer App -->
+  <div class="main-app" id="mainApp">
+    <header>
+      <div class="header-left">
+        <button class="ctrl-btn" id="backFrontBtn">← Front Page</button>
+        <div class="brand">Atom<span>3D</span> Explorer</div>
+      </div>
+      <div class="search-box">
+        <input
+          type="text"
+          id="searchInput"
+          placeholder="Search by element name, symbol (e.g. Fe, Au), or number (1–118)..."
+          autocomplete="off"
+        />
+      </div>
+      <div class="hud-badge">All 118 Elements · 3D Atom + Bonding + Photo</div>
+    </header>
+
+    <div class="layout">
+      <aside class="card">
+        <div class="list-header">
+          <h2>Periodic Elements</h2>
+          <button class="ctrl-btn" id="randomElBtn" title="Pick a random element">🎲 Surprise</button>
+        </div>
+        <div class="element-list" id="elementList"></div>
+      </aside>
+
+      <main class="viewport-wrap">
+        <div class="hud-top">
+          <div class="hud-badge" id="viewportTitle">Hydrogen (H) · Z = 1</div>
+          <div class="hud-badge" id="bondStatusBadge">Single Atom · Select a partner below to bond</div>
+        </div>
+        <canvas id="canvas3d"></canvas>
+        <div class="hud-controls">
+          <div class="control-row">
+            <span class="bond-label">Bond With:</span>
+            <select class="ctrl-select" id="bondPartnerSelect">
+              <option value="">None (Single Atom)</option>
+            </select>
+            <select class="ctrl-select" id="bondOrderSelect" title="Number of bond lines">
+              <option value="auto">Bond: Auto</option>
+              <option value="1">Single (1x)</option>
+              <option value="2">Double (2x)</option>
+              <option value="3">Triple (3x)</option>
+            </select>
+            <button class="ctrl-btn bond-btn" id="clearBondBtn">Unbond</button>
+          </div>
+          <div class="control-row">
+            <button class="ctrl-btn active" id="toggleOrbitBtn">Orbiting: ON</button>
+            <button class="ctrl-btn active" id="toggleShellsBtn">Shell Rings: ON</button>
+            <button class="ctrl-btn" id="prevElBtn">← Prev</button>
+            <button class="ctrl-btn" id="nextElBtn">Next →</button>
+          </div>
+        </div>
+      </main>
+
+      <aside class="card">
+        <div class="hero-symbol">
+          <div>
+            <div class="big-sym" id="infoSymbol">H</div>
+            <div id="infoName" style="font-size: 1.15rem; font-weight: 700;">Hydrogen</div>
+          </div>
+          <div class="atomic-no" id="infoNumber">Z = 1</div>
+        </div>
+
+        <div class="category-tag" id="infoCategory">Nonmetal</div>
+
+        <div class="sample-card">
+          <img id="elementPhoto" alt="Chemical element sample" />
+          <div class="sample-caption" id="elementPhotoCaption">Loading element sample image...</div>
+        </div>
+
+        <div class="stat-grid">
+          <div class="stat-box">
+            <div class="k">Protons (+)</div>
+            <div class="v" id="infoProtons" style="color: var(--proton);">1</div>
+          </div>
+          <div class="stat-box">
+            <div class="k">Neutrons (0)</div>
+            <div class="v" id="infoNeutrons" style="color: var(--neutron);">0</div>
+          </div>
+          <div class="stat-box">
+            <div class="k">Electrons (-)</div>
+            <div class="v" id="infoElectrons" style="color: var(--electron);">1</div>
+          </div>
+          <div class="stat-box">
+            <div class="k">Atomic Mass</div>
+            <div class="v" id="infoMass">1.008 u</div>
+          </div>
+        </div>
+
+        <div>
+          <div style="font-size: 0.78rem; color: var(--muted); margin-bottom: 6px;">Electron Shells (K, L, M...)</div>
+          <div class="shell-pills" id="shellPills"></div>
+        </div>
+
+        <div class="legend">
+          <div><span class="dot" style="background: var(--proton);"></span>Proton (+)</div>
+          <div><span class="dot" style="background: var(--neutron);"></span>Neutron (0)</div>
+          <div><span class="dot" style="background: var(--electron);"></span>Electron (-)</div>
+          <div><span class="dot" style="background: var(--bond);"></span>Chemical Bond Bridge</div>
+        </div>
+      </aside>
+    </div>
   </div>
 
   <script type="module">
     import * as THREE from "three";
     import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
-    // Optional Google Programmable Search JSON API credentials for image search
     const GOOGLE_API_KEY = "";
     const GOOGLE_CX = "";
 
     const RAW_ELEMENTS = [
-      [1,"H","Hydrogen",1.008],[2,"He","Helium",4.0026],[3,"Li","Lithium",6.94],[4,"Be","Beryllium",9.0122],
-      [5,"B","Boron",10.81],[6,"C","Carbon",12.011],[7,"N","Nitrogen",14.007],[8,"O","Oxygen",15.999],
-      [9,"F","Fluorine",18.998],[10,"Ne","Neon",20.180],[11,"Na","Sodium",22.990],[12,"Mg","Magnesium",24.305],
-      [13,"Al","Aluminium",26.982],[14,"Si","Silicon",28.085],[15,"P","Phosphorus",30.974],[16,"S","Sulfur",32.06],
-      [17,"Cl","Chlorine",35.45],[18,"Ar","Argon",39.948],[19,"K","Potassium",39.098],[20,"Ca","Calcium",40.078],
-      [21,"Sc","Scandium",44.956],[22,"Ti","Titanium",47.867],[23,"V","Vanadium",50.942],[24,"Cr","Chromium",51.996],
-      [25,"Mn","Manganese",54.938],[26,"Fe","Iron",55.845],[27,"Co","Cobalt",58.933],[28,"Ni","Nickel",58.693],
-      [29,"Cu","Copper",63.546],[30,"Zn","Zinc",65.38],[31,"Ga","Gallium",69.723],[32,"Ge","Germanium",72.630],
-      [33,"As","Arsenic",74.922],[34,"Se","Selenium",78.971],[35,"Br","Bromine",79.904],[36,"Kr","Krypton",83.798],
-      [37,"Rb","Rubidium",85.468],[38,"Sr","Strontium",87.62],[39,"Y","Yttrium",88.906],[40,"Zr","Zirconium",91.224],
-      [41,"Nb","Niobium",92.906],[42,"Mo","Molybdenum",95.95],[43,"Tc","Technetium",98],[44,"Ru","Ruthenium",101.07],
-      [45,"Rh","Rhodium",102.91],[46,"Pd","Palladium",106.42],[47,"Ag","Silver",107.87],[48,"Cd","Cadmium",112.41],
-      [49,"In","Indium",114.82],[50,"Sn","Tin",118.71],[51,"Sb","Antimony",121.76],[52,"Te","Tellurium",127.60],
-      [53,"I","Iodine",126.90],[54,"Xe","Xenon",131.29],[55,"Cs","Cesium",132.91],[56,"Ba","Barium",137.33],
-      [57,"La","Lanthanum",138.91],[58,"Ce","Cerium",140.12],[59,"Pr","Praseodymium",140.91],[60,"Nd","Neodymium",144.24],
-      [61,"Pm","Promethium",145],[62,"Sm","Samarium",150.36],[63,"Eu","Europium",151.96],[64,"Gd","Gadolinium",157.25],
-      [65,"Tb","Terbium",158.93],[66,"Dy","Dysprosium",162.50],[67,"Ho","Holmium",164.93],[68,"Er","Erbium",167.26],
-      [69,"Tm","Thulium",168.93],[70,"Yb","Ytterbium",173.05],[71,"Lu","Lutetium",174.97],[72,"Hf","Hafnium",178.49],
-      [73,"Ta","Tantalum",180.95],[74,"W","Tungsten",183.84],[75,"Re","Rhenium",186.21],[76,"Os","Osmium",190.23],
-      [77,"Ir","Iridium",192.22],[78,"Pt","Platinum",195.08],[79,"Au","Gold",196.97],[80,"Hg","Mercury",200.59],
-      [81,"Tl","Thallium",204.38],[82,"Pb","Lead",207.2],[83,"Bi","Bismuth",208.98],[84,"Po","Polonium",209],
-      [85,"At","Astatine",210],[86,"Rn","Radon",222],[87,"Fr","Francium",223],[88,"Ra","Radium",226],
-      [89,"Ac","Actinium",227],[90,"Th","Thorium",232.04],[91,"Pa","Protactinium",231.04],[92,"U","Uranium",238.03],
-      [93,"Np","Neptunium",237],[94,"Pu","Plutonium",244],[95,"Am","Americium",243],[96,"Cm","Curium",247],
-      [97,"Bk","Berkelium",247],[98,"Cf","Californium",251],[99,"Es","Einsteinium",252],[100,"Fm","Fermium",257],
-      [101,"Md","Mendelevium",258],[102,"No","Nobelium",259],[103,"Lr","Lawrencium",266],[104,"Rf","Rutherfordium",267],
-      [105,"Db","Dubnium",268],[106,"Sg","Seaborgium",269],[107,"Bh","Bohrium",270],[108,"Hs","Hassium",277],
-      [109,"Mt","Meitnerium",278],[110,"Ds","Darmstadtium",281],[111,"Rg","Roentgenium",282],[112,"Cn","Copernicium",285],
-      [113,"Nh","Nihonium",286],[114,"Fl","Flerovium",289],[115,"Mc","Moscovium",290],[116,"Lv","Livermorium",293],
-      [117,"Ts","Tennessine",294],[118,"Og","Oganesson",294]
+      [1,"H","Hydrogen",1.008,2.20],[2,"He","Helium",4.0026,null],[3,"Li","Lithium",6.94,0.98],[4,"Be","Beryllium",9.0122,1.57],
+      [5,"B","Boron",10.81,2.04],[6,"C","Carbon",12.011,2.55],[7,"N","Nitrogen",14.007,3.04],[8,"O","Oxygen",15.999,3.44],
+      [9,"F","Fluorine",18.998,3.98],[10,"Ne","Neon",20.180,null],[11,"Na","Sodium",22.990,0.93],[12,"Mg","Magnesium",24.305,1.31],
+      [13,"Al","Aluminium",26.982,1.61],[14,"Si","Silicon",28.085,1.90],[15,"P","Phosphorus",30.974,2.19],[16,"S","Sulfur",32.06,2.58],
+      [17,"Cl","Chlorine",35.45,3.16],[18,"Ar","Argon",39.948,null],[19,"K","Potassium",39.098,0.82],[20,"Ca","Calcium",40.078,1.00],
+      [21,"Sc","Scandium",44.956,1.36],[22,"Ti","Titanium",47.867,1.54],[23,"V","Vanadium",50.942,1.63],[24,"Cr","Chromium",51.996,1.66],
+      [25,"Mn","Manganese",54.938,1.55],[26,"Fe","Iron",55.845,1.83],[27,"Co","Cobalt",58.933,1.88],[28,"Ni","Nickel",58.693,1.91],
+      [29,"Cu","Copper",63.546,1.90],[30,"Zn","Zinc",65.38,1.65],[31,"Ga","Gallium",69.723,1.81],[32,"Ge","Germanium",72.630,2.01],
+      [33,"As","Arsenic",74.922,2.18],[34,"Se","Selenium",78.971,2.55],[35,"Br","Bromine",79.904,2.96],[36,"Kr","Krypton",83.798,3.00],
+      [37,"Rb","Rubidium",85.468,0.82],[38,"Sr","Strontium",87.62,0.95],[39,"Y","Yttrium",88.906,1.22],[40,"Zr","Zirconium",91.224,1.33],
+      [41,"Nb","Niobium",92.906,1.60],[42,"Mo","Molybdenum",95.95,2.16],[43,"Tc","Technetium",98,1.90],[44,"Ru","Ruthenium",101.07,2.20],
+      [45,"Rh","Rhodium",102.91,2.28],[46,"Pd","Palladium",106.42,2.20],[47,"Ag","Silver",107.87,1.93],[48,"Cd","Cadmium",112.41,1.69],
+      [49,"In","Indium",114.82,1.78],[50,"Sn","Tin",118.71,1.96],[51,"Sb","Antimony",121.76,2.05],[52,"Te","Tellurium",127.60,2.10],
+      [53,"I","Iodine",126.90,2.66],[54,"Xe","Xenon",131.29,2.60],[55,"Cs","Cesium",132.91,0.79],[56,"Ba","Barium",137.33,0.89],
+      [57,"La","Lanthanum",138.91,1.10],[58,"Ce","Cerium",140.12,1.12],[59,"Pr","Praseodymium",140.91,1.13],[60,"Nd","Neodymium",144.24,1.14],
+      [61,"Pm","Promethium",145,1.13],[62,"Sm","Samarium",150.36,1.17],[63,"Eu","Europium",151.96,1.20],[64,"Gd","Gadolinium",157.25,1.20],
+      [65,"Tb","Terbium",158.93,1.20],[66,"Dy","Dysprosium",162.50,1.22],[67,"Ho","Holmium",164.93,1.23],[68,"Er","Erbium",167.26,1.24],
+      [69,"Tm","Thulium",168.93,1.25],[70,"Yb","Ytterbium",173.05,1.10],[71,"Lu","Lutetium",174.97,1.27],[72,"Hf","Hafnium",178.49,1.30],
+      [73,"Ta","Tantalum",180.95,1.50],[74,"W","Tungsten",183.84,2.36],[75,"Re","Rhenium",186.21,1.90],[76,"Os","Osmium",190.23,2.20],
+      [77,"Ir","Iridium",192.22,2.20],[78,"Pt","Platinum",195.08,2.28],[79,"Au","Gold",196.97,2.54],[80,"Hg","Mercury",200.59,2.00],
+      [81,"Tl","Thallium",204.38,1.62],[82,"Pb","Lead",207.2,2.33],[83,"Bi","Bismuth",208.98,2.02],[84,"Po","Polonium",209,2.00],
+      [85,"At","Astatine",210,2.20],[86,"Rn","Radon",222,2.20],[87,"Fr","Francium",223,0.70],[88,"Ra","Radium",226,0.90],
+      [89,"Ac","Actinium",227,1.10],[90,"Th","Thorium",232.04,1.30],[91,"Pa","Protactinium",231.04,1.50],[92,"U","Uranium",238.03,1.38],
+      [93,"Np","Neptunium",237,1.36],[94,"Pu","Plutonium",244,1.28],[95,"Am","Americium",243,1.13],[96,"Cm","Curium",247,1.28],
+      [97,"Bk","Berkelium",247,1.30],[98,"Cf","Californium",251,1.30],[99,"Es","Einsteinium",252,1.30],[100,"Fm","Fermium",257,1.30],
+      [101,"Md","Mendelevium",258,1.30],[102,"No","Nobelium",259,1.30],[103,"Lr","Lawrencium",266,1.30],[104,"Rf","Rutherfordium",267,null],
+      [105,"Db","Dubnium",268,null],[106,"Sg","Seaborgium",269,null],[107,"Bh","Bohrium",270,null],[108,"Hs","Hassium",277,null],
+      [109,"Mt","Meitnerium",278,null],[110,"Ds","Darmstadtium",281,null],[111,"Rg","Roentgenium",282,null],[112,"Cn","Copernicium",285,null],
+      [113,"Nh","Nihonium",286,null],[114,"Fl","Flerovium",289,null],[115,"Mc","Moscovium",290,null],[116,"Lv","Livermorium",293,null],
+      [117,"Ts","Tennessine",294,null],[118,"Og","Oganesson",294,null]
     ];
+
+    function getElementCategory(z) {
+      const nobleGases = new Set([2, 10, 18, 36, 54, 86, 118]);
+      const alkaliMetals = new Set([3, 11, 19, 37, 55, 87]);
+      const alkalineEarth = new Set([4, 12, 20, 38, 56, 88]);
+      const metalloids = new Set([5, 14, 32, 33, 51, 52, 84]);
+      const nonmetals = new Set([1, 6, 7, 8, 9, 15, 16, 17, 34, 35, 53, 85]);
+
+      if (nobleGases.has(z)) return { label: "Noble Gas", accent: "#a78bfa", isMetal: false };
+      if (alkaliMetals.has(z)) return { label: "Alkali Metal", accent: "#fb7185", isMetal: true };
+      if (alkalineEarth.has(z)) return { label: "Alkaline Earth", accent: "#fbbf24", isMetal: true };
+      if (metalloids.has(z)) return { label: "Metalloid", accent: "#34d399", isMetal: false };
+      if (nonmetals.has(z)) return { label: "Nonmetal", accent: "#38bdf8", isMetal: false };
+      if (z >= 57 && z <= 71) return { label: "Lanthanide", accent: "#f472b6", isMetal: true };
+      if (z >= 89 && z <= 103) return { label: "Actinide", accent: "#c084fc", isMetal: true };
+      return { label: "Transition / Post-Transition Metal", accent: "#60a5fa", isMetal: true };
+    }
 
     const SHELL_CAPS = [2, 8, 18, 32, 32, 18, 8];
     const SHELL_NAMES = ["K", "L", "M", "N", "O", "P", "Q"];
@@ -472,10 +818,41 @@
       return shells;
     }
 
-    const elements = RAW_ELEMENTS.map(([z, symbol, name, mass]) => {
+    const elements = RAW_ELEMENTS.map(([z, symbol, name, mass, en]) => {
       const neutrons = Math.max(0, Math.round(mass) - z);
-      return { z, symbol, name, mass, protons: z, neutrons, electrons: z, shells: distributeElectrons(z) };
+      const category = getElementCategory(z);
+      const valence = distributeElectrons(z).at(-1) || 1;
+      return {
+        z, symbol, name, mass, en,
+        protons: z, neutrons, electrons: z,
+        shells: distributeElectrons(z),
+        valence,
+        category
+      };
     });
+
+    function computeBondInfo(elA, elB, orderMode) {
+      let order = 1;
+      if (orderMode === "1" || orderMode === "2" || orderMode === "3") {
+        order = Number(orderMode);
+      } else {
+        const deficitA = Math.max(0, 8 - elA.valence);
+        const deficitB = Math.max(0, 8 - elB.valence);
+        order = Math.min(3, Math.max(1, Math.min(deficitA || 1, deficitB || 1)));
+      }
+
+      let bondKind = "Covalent";
+      if (elA.category.isMetal && elB.category.isMetal) {
+        bondKind = "Metallic";
+      } else if (elA.en != null && elB.en != null) {
+        const diff = Math.abs(elA.en - elB.en);
+        if (diff >= 1.7) bondKind = "Ionic";
+        else if (diff >= 0.4) bondKind = "Polar Covalent";
+        else bondKind = "Nonpolar Covalent";
+      }
+
+      return { order, bondKind };
+    }
 
     const photoCache = new Map();
 
@@ -490,11 +867,11 @@
           </linearGradient>
         </defs>
         <rect width="100%" height="100%" fill="url(#g)"/>
-        <rect x="16" y="16" width="448" height="208" rx="14" fill="none" stroke="#38bdf8" stroke-opacity="0.45" stroke-width="2"/>
+        <rect x="16" y="16" width="448" height="208" rx="14" fill="none" stroke="${el.category.accent}" stroke-opacity="0.55" stroke-width="2"/>
         <text x="36" y="54" fill="#93c5fd" font-family="system-ui, sans-serif" font-size="18" font-weight="700">Z = ${el.z} · ${el.mass} u</text>
-        <text x="444" y="88" text-anchor="end" fill="#38bdf8" font-family="system-ui, sans-serif" font-size="56" font-weight="900">${safeSym}</text>
+        <text x="444" y="88" text-anchor="end" fill="${el.category.accent}" font-family="system-ui, sans-serif" font-size="56" font-weight="900">${safeSym}</text>
         <text x="36" y="182" fill="#ffffff" font-family="system-ui, sans-serif" font-size="30" font-weight="800">${safeName}</text>
-        <text x="36" y="208" fill="#9aa7cc" font-family="system-ui, sans-serif" font-size="14">Element Specimen Card</text>
+        <text x="36" y="208" fill="#9aa7cc" font-family="system-ui, sans-serif" font-size="14">${el.category.label} · Specimen Card</text>
       </svg>`;
       return `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(svg)}`;
     }
@@ -510,9 +887,8 @@
         return;
       }
 
-      capEl.textContent = `Fetching sample image for ${el.name} (${el.symbol})...`;
+      capEl.textContent = `Looking up a sample photo of ${el.name}...`;
 
-      // 1. Optional Google Custom Search JSON API (image search)
       if (GOOGLE_API_KEY && GOOGLE_CX) {
         try {
           const url = new URL("https://www.googleapis.com/customsearch/v1");
@@ -527,18 +903,17 @@
           const data = await res.json();
           const item = data.items && data.items[0];
           if (item && item.link) {
-            const record = { url: item.link, caption: item.title || `${el.name} (${el.symbol})` };
+            const record = { url: item.link, caption: item.title || `Sample of ${el.name} (${el.symbol})` };
             photoCache.set(el.z, record);
             imgEl.src = record.url;
             capEl.textContent = record.caption;
             return;
           }
         } catch {
-          // Fall through to Wikimedia Commons lookup
+          // Fall through
         }
       }
 
-      // 2. Wikimedia Commons free element specimen image lookup
       try {
         const wikiUrl = new URL("https://commons.wikimedia.org/w/api.php");
         wikiUrl.searchParams.set("action", "query");
@@ -558,19 +933,19 @@
         const thumbUrl = pages[0]?.imageinfo?.[0]?.thumburl || pages[0]?.imageinfo?.[0]?.url;
 
         if (thumbUrl) {
-          const record = { url: thumbUrl, caption: `${el.name} (${el.symbol}) — Wikimedia Commons` };
+          const record = { url: thumbUrl, caption: `Real-world ${el.name.toLowerCase()} sample via Wikimedia Commons` };
           photoCache.set(el.z, record);
           imgEl.src = record.url;
           capEl.textContent = record.caption;
           return;
         }
       } catch {
-        // Fall through to specimen card
+        // Fall through
       }
 
       const fallback = {
         url: makeSpecimenCardSvg(el),
-        caption: `${el.name} (${el.symbol}) · Atomic #${el.z}`
+        caption: `${el.name} (${el.symbol}) · ${el.category.label}`
       };
       photoCache.set(el.z, fallback);
       imgEl.src = fallback.url;
@@ -582,17 +957,70 @@
       document.getElementById("elementPhoto").src = makeSpecimenCardSvg(el);
     });
 
-    // --- Three.js Setup ---
+    /* --- Front Page 3D Preview Atom --- */
+    const introCanvas = document.getElementById("introCanvas3d");
+    const introScene = new THREE.Scene();
+    introScene.background = new THREE.Color(0x050811);
+    const introCamera = new THREE.PerspectiveCamera(45, 400 / 360, 0.1, 200);
+    introCamera.position.set(0, 6, 15);
+    const introRenderer = new THREE.WebGLRenderer({ canvas: introCanvas, antialias: true });
+    introRenderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    introScene.add(new THREE.AmbientLight(0xffffff, 0.8));
+    const introDir = new THREE.DirectionalLight(0xffffff, 1.4);
+    introDir.position.set(10, 15, 12);
+    introScene.add(introDir);
+
+    const introAtom = new THREE.Group();
+    introScene.add(introAtom);
+    const nucGeo = new THREE.SphereGeometry(0.35, 16, 16);
+    const pMat = new THREE.MeshStandardMaterial({ color: 0xff5964, roughness: 0.3 });
+    const nMat = new THREE.MeshStandardMaterial({ color: 0x60a5fa, roughness: 0.35 });
+    for (let i = 0; i < 12; i++) {
+      const m = new THREE.Mesh(nucGeo, i % 2 === 0 ? pMat : nMat);
+      const phi = Math.acos(1 - (2 * (i + 0.5)) / 12);
+      const theta = Math.PI * (1 + Math.sqrt(5)) * i;
+      m.position.set(0.9 * Math.sin(phi) * Math.cos(theta), 0.9 * Math.cos(phi), 0.9 * Math.sin(phi) * Math.sin(theta));
+      introAtom.add(m);
+    }
+
+    const introOrbiters = [];
+    const eGeo = new THREE.SphereGeometry(0.22, 12, 12);
+    const eMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0284c7, emissiveIntensity: 0.5 });
+    [
+      { r: 3.1, count: 2, tiltX: 0.4, tiltZ: 0.2, speed: 1.4 },
+      { r: 4.8, count: 4, tiltX: -0.5, tiltZ: 0.35, speed: -1.0 }
+    ].forEach((s) => {
+      const ringGeo = new THREE.TorusGeometry(s.r, 0.03, 8, 80);
+      ringGeo.rotateX(Math.PI / 2);
+      const ring = new THREE.Mesh(ringGeo, new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.32 }));
+      ring.rotation.set(s.tiltX, 0, s.tiltZ);
+      introAtom.add(ring);
+      for (let k = 0; k < s.count; k++) {
+        const mesh = new THREE.Mesh(eGeo, eMat);
+        introAtom.add(mesh);
+        introOrbiters.push({ mesh, ring, radius: s.r, angle: (k / s.count) * Math.PI * 2, speed: s.speed });
+      }
+    });
+
+    function resizeIntroCanvas() {
+      if (!introCanvas.clientWidth || !introCanvas.clientHeight) return;
+      introCamera.aspect = introCanvas.clientWidth / introCanvas.clientHeight;
+      introCamera.updateProjectionMatrix();
+      introRenderer.setSize(introCanvas.clientWidth, introCanvas.clientHeight, false);
+    }
+    resizeIntroCanvas();
+
+    /* --- Main Explorer 3D Scene --- */
     const canvas = document.getElementById("canvas3d");
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x050811);
 
-    const camera = new THREE.PerspectiveCamera(45, canvas.clientWidth / canvas.clientHeight, 0.1, 1000);
+    const camera = new THREE.PerspectiveCamera(45, canvas.clientWidth || 1, canvas.clientHeight || 1, 0.1);
+    camera.far = 1000;
     camera.position.set(0, 14, 34);
 
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
 
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
@@ -605,28 +1033,52 @@
     fillLight.position.set(-20, -10, -20);
     scene.add(fillLight);
 
-    const atomGroup = new THREE.Group();
-    scene.add(atomGroup);
+    const sceneRoot = new THREE.Group();
+    scene.add(sceneRoot);
+
+    const primaryAtomGroup = new THREE.Group();
+    const primaryNucleus = new THREE.Group();
+    primaryAtomGroup.add(primaryNucleus);
+    sceneRoot.add(primaryAtomGroup);
+
+    const partnerAtomGroup = new THREE.Group();
+    const partnerNucleus = new THREE.Group();
+    partnerAtomGroup.add(partnerNucleus);
+    sceneRoot.add(partnerAtomGroup);
+
+    const bondGroup = new THREE.Group();
+    sceneRoot.add(bondGroup);
 
     let orbitEnabled = true;
     let shellsVisible = true;
     let electronOrbiters = [];
     let shellRingMeshes = [];
     let currentIndex = 0;
+    let partnerIndex = null;
+    let bondOrderMode = "auto";
 
-    function clearAtomGroup() {
-      while (atomGroup.children.length > 0) {
-        const obj = atomGroup.children[0];
-        atomGroup.remove(obj);
+    function disposeGroup(group, keepGroups = []) {
+      for (let i = group.children.length - 1; i >= 0; i--) {
+        const obj = group.children[i];
+        if (keepGroups.includes(obj)) continue;
+        group.remove(obj);
         if (obj.geometry) obj.geometry.dispose();
         if (obj.material) obj.material.dispose();
       }
+    }
+
+    function clearSceneAtomsAndBonds() {
+      disposeGroup(primaryNucleus);
+      disposeGroup(primaryAtomGroup, [primaryNucleus]);
+      disposeGroup(partnerNucleus);
+      disposeGroup(partnerAtomGroup, [partnerNucleus]);
+      disposeGroup(bondGroup);
       electronOrbiters = [];
       shellRingMeshes = [];
     }
 
-    function buildAtom3D(el) {
-      clearAtomGroup();
+    function createAtomUnit(el, targetAtomGroup, targetNucleus, centerX) {
+      targetAtomGroup.position.set(centerX, 0, 0);
 
       const nucleons = [];
       for (let i = 0; i < el.protons; i++) nucleons.push({ type: "p" });
@@ -652,7 +1104,7 @@
             r * Math.sin(phi) * Math.sin(theta)
           );
         }
-        atomGroup.add(mesh);
+        targetNucleus.add(mesh);
       });
 
       const electronGeo = new THREE.SphereGeometry(0.24, 14, 14);
@@ -679,13 +1131,13 @@
         const ringMesh = new THREE.Mesh(ringGeo, ringMat);
         ringMesh.rotation.x = (sIdx % 2 === 0 ? 1 : -1) * 0.22 * (sIdx + 1);
         ringMesh.rotation.z = sIdx * 0.18;
-        atomGroup.add(ringMesh);
+        targetAtomGroup.add(ringMesh);
         shellRingMeshes.push(ringMesh);
 
         for (let eIdx = 0; eIdx < count; eIdx++) {
           const angle = (eIdx / count) * Math.PI * 2;
           const eMesh = new THREE.Mesh(electronGeo, electronMat);
-          atomGroup.add(eMesh);
+          targetAtomGroup.add(eMesh);
 
           electronOrbiters.push({
             mesh: eMesh,
@@ -697,10 +1149,110 @@
         }
       });
 
-      const outerR = baseRadius + Math.max(0, el.shells.length - 1) * shellSpacing;
-      const dist = Math.max(14, outerR * 2.25);
-      camera.position.set(0, dist * 0.42, dist);
+      return baseRadius + Math.max(0, el.shells.length - 1) * shellSpacing;
+    }
+
+    function buildBondBridge(leftX, rightX, order, bondKind) {
+      const span = Math.max(1.5, rightX - leftX);
+      const rodLength = span * 0.72;
+      const midX = (leftX + rightX) / 2;
+
+      const colorMap = {
+        "Ionic": 0xf59e0b,
+        "Polar Covalent": 0x38bdf8,
+        "Nonpolar Covalent": 0x34d399,
+        "Metallic": 0xc084fc,
+        "Covalent": 0x38bdf8
+      };
+      const rodColor = colorMap[bondKind] || 0xf59e0b;
+
+      const rodGeo = new THREE.CylinderGeometry(0.14, 0.14, rodLength, 16);
+      rodGeo.rotateZ(Math.PI / 2);
+      const rodMat = new THREE.MeshStandardMaterial({
+        color: rodColor,
+        emissive: rodColor,
+        emissiveIntensity: 0.35,
+        roughness: 0.25,
+        metalness: 0.4
+      });
+
+      const offsetsY =
+        order === 1 ? [0] :
+        order === 2 ? [-0.45, 0.45] :
+        [-0.7, 0, 0.7];
+
+      offsetsY.forEach((yOff) => {
+        const cyl = new THREE.Mesh(rodGeo, rodMat);
+        cyl.position.set(midX, yOff, 0);
+        bondGroup.add(cyl);
+      });
+
+      const sharedGeo = new THREE.SphereGeometry(0.26, 14, 14);
+      const sharedMat = new THREE.MeshStandardMaterial({
+        color: 0xfef08a,
+        emissive: 0xeab308,
+        emissiveIntensity: 0.65
+      });
+      for (let i = 0; i < order; i++) {
+        const t = (i + 1) / (order + 1);
+        const xPos = leftX + (rightX - leftX) * (0.25 + t * 0.5);
+        const s1 = new THREE.Mesh(sharedGeo, sharedMat);
+        s1.position.set(xPos, 0.32, 0.25);
+        const s2 = new THREE.Mesh(sharedGeo, sharedMat);
+        s2.position.set(xPos, -0.32, -0.25);
+        bondGroup.add(s1, s2);
+      }
+    }
+
+    function resizeMainCanvas() {
+      if (!canvas.clientWidth || !canvas.clientHeight) return;
+      camera.aspect = canvas.clientWidth / canvas.clientHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
+    }
+
+    function buildScene3D() {
+      clearSceneAtomsAndBonds();
+      const primaryEl = elements[currentIndex];
+      const hasPartner = partnerIndex !== null && partnerIndex >= 0 && partnerIndex < elements.length;
+      const badge = document.getElementById("bondStatusBadge");
+
+      if (!hasPartner) {
+        partnerAtomGroup.visible = false;
+        const outerR = createAtomUnit(primaryEl, primaryAtomGroup, primaryNucleus, 0);
+        const dist = Math.max(14, outerR * 2.25);
+        camera.position.set(0, dist * 0.42, dist);
+        controls.target.set(0, 0, 0);
+        controls.update();
+
+        badge.classList.remove("bond-active");
+        badge.textContent = "Single Atom · Select a partner below to bond";
+        return;
+      }
+
+      partnerAtomGroup.visible = true;
+      const partnerEl = elements[partnerIndex];
+      const { order, bondKind } = computeBondInfo(primaryEl, partnerEl, bondOrderMode);
+
+      const estR1 = 3.2 + primaryEl.shells.length * 1.4;
+      const estR2 = 3.2 + partnerEl.shells.length * 1.4;
+      const separation = Math.max(10, Math.min(22, (estR1 + estR2) * 0.82));
+      const leftX = -separation / 2;
+      const rightX = separation / 2;
+
+      const r1 = createAtomUnit(primaryEl, primaryAtomGroup, primaryNucleus, leftX);
+      const r2 = createAtomUnit(partnerEl, partnerAtomGroup, partnerNucleus, rightX);
+      buildBondBridge(leftX, rightX, order, bondKind);
+
+      const maxSpan = Math.max(r1, r2) * 2 + separation;
+      const dist = Math.max(20, maxSpan * 1.15);
+      camera.position.set(0, dist * 0.38, dist);
+      controls.target.set(0, 0, 0);
       controls.update();
+
+      const orderWord = order === 1 ? "Single" : order === 2 ? "Double" : "Triple";
+      badge.classList.add("bond-active");
+      badge.innerHTML = `<strong>${primaryEl.symbol}—${partnerEl.symbol}</strong> · ${orderWord} ${bondKind} Bond`;
     }
 
     function updateInfoPanel(el) {
@@ -708,6 +1260,11 @@
       document.getElementById("infoSymbol").textContent = el.symbol;
       document.getElementById("infoName").textContent = el.name;
       document.getElementById("infoNumber").textContent = `Z = ${el.z}`;
+
+      const catBadge = document.getElementById("infoCategory");
+      catBadge.textContent = el.category.label;
+      catBadge.style.borderColor = el.category.accent;
+
       document.getElementById("infoProtons").textContent = el.protons;
       document.getElementById("infoNeutrons").textContent = el.neutrons;
       document.getElementById("infoElectrons").textContent = el.electrons;
@@ -729,10 +1286,38 @@
       currentIndex = (index + elements.length) % elements.length;
       const el = elements[currentIndex];
       updateInfoPanel(el);
-      buildAtom3D(el);
+      buildScene3D();
 
       document.querySelectorAll(".el-tile").forEach((tile) => {
         tile.classList.toggle("active", Number(tile.dataset.index) === currentIndex);
+      });
+    }
+
+    function openMainApp(elementIdx = null) {
+      document.getElementById("frontPage").classList.add("hidden");
+      document.getElementById("mainApp").classList.add("active");
+      if (typeof elementIdx === "number") {
+        selectElement(elementIdx);
+      }
+      requestAnimationFrame(() => {
+        resizeMainCanvas();
+        buildScene3D();
+      });
+    }
+
+    function openFrontPage() {
+      document.getElementById("mainApp").classList.remove("active");
+      document.getElementById("frontPage").classList.remove("hidden");
+      requestAnimationFrame(resizeIntroCanvas);
+    }
+
+    function populatePartnerSelect() {
+      const sel = document.getElementById("bondPartnerSelect");
+      elements.forEach((el, idx) => {
+        const opt = document.createElement("option");
+        opt.value = String(idx);
+        opt.textContent = `${el.z}. ${el.name} (${el.symbol})`;
+        sel.appendChild(opt);
       });
     }
 
@@ -752,6 +1337,7 @@
         const btn = document.createElement("button");
         btn.className = `el-tile ${idx === currentIndex ? "active" : ""}`;
         btn.dataset.index = idx;
+        btn.style.borderLeftColor = el.category.accent;
         btn.innerHTML = `
           <div class="el-num">${el.z}</div>
           <div class="el-sym">${el.symbol}</div>
@@ -762,8 +1348,36 @@
       });
     }
 
+    document.getElementById("enterMainBtn").addEventListener("click", () => openMainApp(0));
+    document.getElementById("randomFromFrontBtn").addEventListener("click", () => {
+      openMainApp(Math.floor(Math.random() * elements.length));
+    });
+    document.getElementById("backFrontBtn").addEventListener("click", openFrontPage);
+
+    document.getElementById("bondPartnerSelect").addEventListener("change", (e) => {
+      partnerIndex = e.target.value === "" ? null : Number(e.target.value);
+      document.getElementById("clearBondBtn").classList.toggle("active", partnerIndex !== null);
+      buildScene3D();
+    });
+
+    document.getElementById("bondOrderSelect").addEventListener("change", (e) => {
+      bondOrderMode = e.target.value;
+      buildScene3D();
+    });
+
+    document.getElementById("clearBondBtn").addEventListener("click", () => {
+      partnerIndex = null;
+      document.getElementById("bondPartnerSelect").value = "";
+      document.getElementById("clearBondBtn").classList.remove("active");
+      buildScene3D();
+    });
+
     document.getElementById("searchInput").addEventListener("input", (e) => {
       renderElementList(e.target.value);
+    });
+
+    document.getElementById("randomElBtn").addEventListener("click", () => {
+      selectElement(Math.floor(Math.random() * elements.length));
     });
 
     document.getElementById("toggleOrbitBtn").addEventListener("click", (e) => {
@@ -785,12 +1399,11 @@
     document.getElementById("nextElBtn").addEventListener("click", () => selectElement(currentIndex + 1));
 
     window.addEventListener("resize", () => {
-      if (!canvas.clientWidth || !canvas.clientHeight) return;
-      camera.aspect = canvas.clientWidth / canvas.clientHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
+      resizeIntroCanvas();
+      resizeMainCanvas();
     });
 
+    populatePartnerSelect();
     renderElementList();
     selectElement(0);
 
@@ -800,25 +1413,48 @@
     function animate() {
       requestAnimationFrame(animate);
       const dt = clock.getDelta();
+      const elapsed = clock.elapsedTime;
 
-      if (orbitEnabled) {
-        atomGroup.rotation.y += dt * 0.14;
-        for (const orb of electronOrbiters) {
+      if (!document.getElementById("frontPage").classList.contains("hidden")) {
+        introAtom.rotation.y += dt * 0.25;
+        for (const orb of introOrbiters) {
           orb.angle += dt * orb.speed;
           tempVec.set(Math.cos(orb.angle) * orb.radius, 0, Math.sin(orb.angle) * orb.radius);
-          tempVec.applyEuler(orb.ringMesh.rotation);
+          tempVec.applyEuler(orb.ring.rotation);
           orb.mesh.position.copy(tempVec);
         }
+        introRenderer.render(introScene, introCamera);
       } else {
-        for (const orb of electronOrbiters) {
-          tempVec.set(Math.cos(orb.angle) * orb.radius, 0, Math.sin(orb.angle) * orb.radius);
-          tempVec.applyEuler(orb.ringMesh.rotation);
-          orb.mesh.position.copy(tempVec);
-        }
-      }
+        const jitter = 0.025;
+        const jitterX = Math.sin(elapsed * 9.3) * jitter;
+        const jitterY = Math.cos(elapsed * 11.7) * jitter + Math.sin(elapsed * 1.6) * 0.08;
+        const jitterZ = Math.sin(elapsed * 7.9) * jitter;
 
-      controls.update();
-      renderer.render(scene, camera);
+        primaryNucleus.position.set(jitterX, jitterY, jitterZ);
+        partnerNucleus.position.set(-jitterX, jitterY, -jitterZ);
+
+        if (orbitEnabled) {
+          primaryAtomGroup.rotation.y += dt * 0.14;
+          if (partnerAtomGroup.visible) {
+            partnerAtomGroup.rotation.y -= dt * 0.14;
+          }
+          for (const orb of electronOrbiters) {
+            orb.angle += dt * orb.speed;
+            tempVec.set(Math.cos(orb.angle) * orb.radius, 0, Math.sin(orb.angle) * orb.radius);
+            tempVec.applyEuler(orb.ringMesh.rotation);
+            orb.mesh.position.copy(tempVec);
+          }
+        } else {
+          for (const orb of electronOrbiters) {
+            tempVec.set(Math.cos(orb.angle) * orb.radius, 0, Math.sin(orb.angle) * orb.radius);
+            tempVec.applyEuler(orb.ringMesh.rotation);
+            orb.mesh.position.copy(tempVec);
+          }
+        }
+
+        controls.update();
+        renderer.render(scene, camera);
+      }
     }
     animate();
   </script>
